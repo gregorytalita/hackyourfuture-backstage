@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, TextField, Flex, Box } from '@backstage/ui';
+import {
+  Button,
+  TextField,
+  Flex,
+  Card,
+  CardHeader,
+  CardBody,
+  Text,
+} from '@backstage/ui';
 
 export function AddTodoForm({ onAdd }: { onAdd: (title: string) => void }) {
   const [value, setValue] = useState('');
@@ -13,21 +21,28 @@ export function AddTodoForm({ onAdd }: { onAdd: (title: string) => void }) {
   };
 
   return (
-    <Flex gap="2" align="end">
-      <Box style={{ flex: 1 }}>
-        <TextField
-          label="New task"
-          value={value}
-          onChange={setValue}
-          onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === 'Enter') handleSubmit();
-          }}
-          placeholder="What needs to be done?"
-        />
-      </Box>
-      <Button variant="primary" onPress={handleSubmit}>
-        Add
-      </Button>
-    </Flex>
+    <Card>
+      <CardHeader>
+        <Text variant="title-small">Add a task</Text>
+      </CardHeader>
+      <CardBody>
+        <Flex direction="column" gap="3">
+          <TextField
+            label={null}
+            value={value}
+            onChange={setValue}
+            onKeyDown={(e: React.KeyboardEvent) => {
+              if (e.key === 'Enter') handleSubmit();
+            }}
+            placeholder="What needs to be done?"
+          />
+          <Flex justify="end">
+            <Button variant="primary" onPress={handleSubmit}>
+              Add task
+            </Button>
+          </Flex>
+        </Flex>
+      </CardBody>
+    </Card>
   );
 }

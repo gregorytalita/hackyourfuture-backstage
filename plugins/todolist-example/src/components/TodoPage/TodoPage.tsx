@@ -59,7 +59,7 @@ export function TodoPage() {
     <>
       <Header title="To-Do List" />
       <Container>
-        <Flex direction="column" gap="4">
+        <Flex direction="column" gap="6">
           <AddTodoForm onAdd={handleAdd} />
           <TodoList
             todos={todos}
