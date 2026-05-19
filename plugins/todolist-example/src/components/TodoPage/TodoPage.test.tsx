@@ -1,43 +1,18 @@
 import { screen } from '@testing-library/react';
-import { rest } from 'msw';
-import { setupServer } from 'msw/node';
-import {
-  registerMswTestHooks,
-  renderInTestApp,
-} from '@backstage/frontend-test-utils';
+import { renderInTestApp } from '@backstage/frontend-test-utils';
 import { TodoPage } from './TodoPage';
 
 describe('TodoPage', () => {
-  const server = setupServer();
-  registerMswTestHooks(server);
-
-  it('renders todos from the backend', async () => {
-    server.use(
-      rest.get('*/api/todolist-example/todos', (_, res, ctx) =>
-        res(
-          ctx.json({
-            items: [
-              { id: '1', title: 'Mocked task', createdBy: 'user:default/guest', createdAt: '2025-01-01T00:00:00.000Z' },
-            ],
-          }),
-        ),
-      ),
-    );
-
-    await renderInTestApp(<TodoPage />);
-
-    expect(await screen.findByText('Mocked task')).toBeInTheDocument();
-  });
-
-  it('falls back to example data when the backend fails', async () => {
-    server.use(
-      rest.get('*/api/todolist-example/todos', (_, res, ctx) =>
-        res(ctx.status(500), ctx.json({ message: 'Internal Server Error' })),
-      ),
-    );
-
+  it('renders the page with initial todos', async () => {
     await renderInTestApp(<TodoPage />);
 
     expect(await screen.findByText('Install the backend plugin')).toBeInTheDocument();
+    expect(await screen.findByText('Connect the frontend to real data')).toBeInTheDocument();
+  });
+
+  it('renders the add task input', async () => {
+    await renderInTestApp(<TodoPage />);
+
+    expect(await screen.findByPlaceholderText('What needs to be done?')).toBeInTheDocument();
   });
 });

@@ -1,43 +1,46 @@
-import { Table, useTable, CellText, type ColumnConfig } from '@backstage/ui';
+import { List, Box, Text } from '@backstage/ui';
+import { TodoRow } from '../TodoRow';
+import type { TodoItem } from '../../types';
 
-export type TodoItem = {
-  title: string;
-  id: string;
-  createdBy: string;
-  createdAt: string;
-};
-
-const columns: ColumnConfig<TodoItem>[] = [
-  {
-    id: 'title',
-    label: 'Title',
-    cell: item => <CellText title={item.title} />,
-  },
-  {
-    id: 'createdBy',
-    label: 'Created by',
-    cell: item => <CellText title={item.createdBy} />,
-  },
-  {
-    id: 'createdAt',
-    label: 'Created at',
-    cell: item => <CellText title={new Date(item.createdAt).toLocaleString()} />,
-  },
-];
-
-export const TodoList = ({ todos }: { todos: TodoItem[] }) => {
-  const { tableProps } = useTable({
-    mode: 'complete',
-    data: todos,
-    paginationOptions: { pageSize: todos.length || 1 },
-  });
+export function TodoList({
+  todos,
+  onToggle,
+  onDelete,
+  onEdit,
+}: {
+  todos: TodoItem[];
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string, title: string) => void;
+}) {
+  if (todos.length === 0) {
+    return (
+      <Box py="4">
+        <Text variant="body-medium" color="secondary">
+          No tasks yet. Add one above!
+        </Text>
+      </Box>
+    );
+  }
 
   return (
-    <Table
-      columnConfig={columns}
-      {...tableProps}
-      pagination={{ type: 'none' }}
-    />
+    <>
+      <List aria-label="To-do items">
+        {todos.map(todo => (
+          <TodoRow
+            key={todo.id}
+            todo={todo}
+            onToggle={onToggle}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
+        ))}
+      </List>
+      <Box py="2">
+        <Text variant="body-small" color="secondary">
+          {todos.filter(t => t.done).length} of {todos.length} completed
+        </Text>
+      </Box>
+    </>
   );
 }
-;

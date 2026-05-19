@@ -1,52 +1,74 @@
-import { Progress } from '@backstage/core-components';
-import {
-  useApi,
-  fetchApiRef,
-} from '@backstage/frontend-plugin-api';
-import { Header, Container } from '@backstage/ui';
-import useAsync from 'react-use/esm/useAsync';
+import { useState, useCallback } from 'react';
+import { Header, Container, Flex } from '@backstage/ui';
+import { AddTodoForm } from '../AddTodoForm';
 import { TodoList } from '../TodoList';
-import type { TodoItem } from '../TodoList';
+import type { TodoItem } from '../../types';
 
-const exampleTodos: TodoItem[] = [
-  { id: '1', title: 'Install the backend plugin', createdBy: 'user:default/guest', createdAt: new Date().toISOString() },
-  { id: '2', title: 'Connect the frontend to real data', createdBy: 'user:default/guest', createdAt: new Date().toISOString() },
+let nextId = 3;
+
+const initialTodos: TodoItem[] = [
+  {
+    id: '1',
+    title: 'Install the backend plugin',
+    done: false,
+    createdBy: 'user:default/guest',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    title: 'Connect the frontend to real data',
+    done: false,
+    createdBy: 'user:default/guest',
+    createdAt: new Date().toISOString(),
+  },
 ];
 
-// TEMPLATE NOTE:
-// This is a simple example of fetching data from the backend plugin.
-// You can replace this with your own data fetching logic or use a
-// generated client from an OpenAPI schema.
-function useTodos() {
-  const { fetch } = useApi(fetchApiRef);
+export function TodoPage() {
+  const [todos, setTodos] = useState<TodoItem[]>(initialTodos);
 
-  return useAsync(async (): Promise<TodoItem[]> => {
-    const response = await fetch(`plugin://todolist-example/todos`);
+  const handleAdd = useCallback((title: string) => {
+    setTodos(prev => [
+      ...prev,
+      {
+        id: String(nextId++),
+        title,
+        done: false,
+        createdBy: 'user:default/guest',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+  }, []);
 
-    if (!response.ok) {
-      throw new Error(
-        `Failed to fetch todos: ${response.status} ${response.statusText}`,
-      );
-    }
+  const handleToggle = useCallback((id: string) => {
+    setTodos(prev =>
+      prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)),
+    );
+  }, []);
 
-    const data = await response.json();
-    return data.items;
-  }, [fetch]);
-}
+  const handleDelete = useCallback((id: string) => {
+    setTodos(prev => prev.filter(t => t.id !== id));
+  }, []);
 
-export const TodoPage = () => {
-  const { value: todos, loading, error } = useTodos();
-
-  if (loading) {
-    return <Progress />;
-  }
+  const handleEdit = useCallback((id: string, title: string) => {
+    setTodos(prev =>
+      prev.map(t => (t.id === id ? { ...t, title } : t)),
+    );
+  }, []);
 
   return (
     <>
-      <Header title="Welcome to todolist-example!" />
+      <Header title="To-Do List" />
       <Container>
-        <TodoList todos={error ? exampleTodos : (todos ?? [])} />
+        <Flex direction="column" gap="4">
+          <AddTodoForm onAdd={handleAdd} />
+          <TodoList
+            todos={todos}
+            onToggle={handleToggle}
+            onDelete={handleDelete}
+            onEdit={handleEdit}
+          />
+        </Flex>
       </Container>
     </>
   );
-};
+}
