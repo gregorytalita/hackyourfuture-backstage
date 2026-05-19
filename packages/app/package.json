@@ -39,6 +39,7 @@
     "@backstage/plugin-user-settings": "^0.9.2",
     "@backstage/ui": "^0.14.0",
     "@internal/backstage-plugin-incidentcounter-example": "workspace:^",
+    "@internal/backstage-plugin-quicknotespad-example": "workspace:^",
     "@internal/backstage-plugin-teamquoteoftheday-example": "workspace:^",
     "@internal/backstage-plugin-todolist-example": "workspace:^",
     "@material-ui/core": "^4.12.2",

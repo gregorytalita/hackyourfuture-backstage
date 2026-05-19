@@ -1,0 +1,1 @@
+export { NotepadPopup } from './NotepadPopup';
